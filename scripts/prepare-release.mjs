@@ -127,6 +127,10 @@ if (existsSync(uiMetaPath)) {
 const manifest = {
   name: manifestName,
   version,
+  // Show ESP Web Tools' "Erase device" prompt so users can choose whether to
+  // wipe or keep settings (when false/omitted, fresh installs erase automatically
+  // without showing the checkbox).
+  new_install_prompt_erase: true,
   builds: [
     {
       chipFamily: 'ESP32-C3',
