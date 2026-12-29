@@ -24,7 +24,11 @@ Think **Pi-hole, but without sacrificing a weekend to config files**. No Raspber
   <img src="docs/assets/ui-gallery.gif" alt="airtrap mobile web UI: Quicklinks, Firewall training, Firewall, Exceptions" width="320">
 </p>
 
-Runs on a single **ESP32-C3 SuperMini OLED** (`0.42"` `72×40` SSD1306).
+Built for the **ESP32-C3 SuperMini OLED** (`0.42"` `72×40` SSD1306) and headless **C3**, **C6**, and **S3** boards. ESP32, ESP32-S2, ESP32-C2, and ESP32-H2 are not supported). The Web Flasher picks the right build automatically.
+
+<p align="center">
+  <img src="docs/assets/supported-boards.svg" alt="Supported ESP32 variants: ESP32-C3, ESP32-C6, ESP32-S3" width="480">
+</p>
 
 - **Instantly usable.** Curated blocklist presets for consoles, TVs, and ads/telemetry. One click to enable.
 - **Browser install.** Flash from Chrome/Edge with the Web Flasher — no toolchain needed.
