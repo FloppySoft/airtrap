@@ -1,4 +1,6 @@
-# airtrap
+🇬🇧 [English](README.md) · 🇩🇪 [Deutsch](README.de.md) · 🇪🇸 [Español](README.es.md) · 🇫🇷 [Français](README.fr.md) · 🇨🇳 [中文](README.zh-CN.md) · 🇯🇵 [日本語](README.ja.md) · 🇧🇷 [Português](README.pt-BR.md)
+
+# airtrap Router
 
 [![Buy me a Gemini subscription](https://img.shields.io/badge/Sponsor-Buy%20me%20a%20Gemini%20subscription-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/FloppySoft)
 
@@ -10,7 +12,7 @@
   <sub>This router can be yours for A Fistful of Dollars.</sub>
 </p>
 
-airtrap is a pocket-sized, **airgap-first router** for the Internet of Shit. Put it between your TV, console, or IoT gadget and the internet, and it shows you exactly who your devices are talking to — then lets you teach it what to block, one tap at a time.
+**airgap-first ESP32 router** for the Internet of Shit. Put it between your TV, console, or IoT gadget and the internet, and it shows you exactly who your devices are talking to — then lets you teach it what to block or use preinstalled blocklists.
 
 Think **Pi-hole, but without sacrificing a weekend to config files**. No Raspberry Pi, no Docker, no YAML. Flash it, join the Wi-Fi, open the admin page. Done.
 
@@ -18,16 +20,16 @@ Think **Pi-hole, but without sacrificing a weekend to config files**. No Raspber
   <img src="docs/assets/airtrap-hero.svg" alt="Your TV, console and IoT gadgets send DNS and IPv4 traffic through airtrap. Allowed destinations reach the internet; ads, telemetry and trackers are blocked. Offline by default — internet only when you flip the physical kill switch." width="960">
 </p>
 
+Built for the **ESP32-C3 SuperMini OLED** (`0.42"` `72×40` SSD1306) and headless **C3**, **C6**, and **S3** boards. ESP32, ESP32-S2, ESP32-C2, and ESP32-H2 are not supported. The Web Flasher picks the right build automatically.
+
+<p align="center">
+  <img src="docs/assets/supported-boards.svg" alt="Supported ESP32 variants: ESP32-C3, ESP32-C6, ESP32-S3" width="480">
+</p>
+
 ## Features
 
 <p align="center">
   <img src="docs/assets/ui-gallery.gif" alt="airtrap mobile web UI: Quicklinks, Firewall training, Firewall, Exceptions" width="320">
-</p>
-
-Built for the **ESP32-C3 SuperMini OLED** (`0.42"` `72×40` SSD1306) and headless **C3**, **C6**, and **S3** boards. ESP32, ESP32-S2, ESP32-C2, and ESP32-H2 are not supported). The Web Flasher picks the right build automatically.
-
-<p align="center">
-  <img src="docs/assets/supported-boards.svg" alt="Supported ESP32 variants: ESP32-C3, ESP32-C6, ESP32-S3" width="480">
 </p>
 
 - **Instantly usable.** Curated blocklist presets for consoles, TVs, and ads/telemetry. One click to enable.
@@ -58,27 +60,18 @@ Then:
 3. **Add your home Wi-Fi** under *Options → Upstream Wi-Fi* (Scan → pick → password → **Save AP**).
 4. Connect your TV, console, or coffee maker to `airtrap` and pin it under **Target Config** — that gets you the `target.local` alias, Training Mode, and quicklinks.
 
-**Daily use:**
+## Manuals
 
-- **Internet on/off:** the physical **`BOOT`** kill switch (or the web button, if you enable soft mode in *Options*). Every boot starts airgapped.
-- **Blocklists:** *Firewall* → pick presets → **Apply Filter Lists**. Fresh boots block nothing until you choose. Allowlist mode for the truly paranoid.
-- **Training Mode:** online + pinned target → every unmatched DNS request is blocked and listed under **Traffic**. Tune your rules there.
-- **Backup / share:** Export & import your lists as JSON, TXT, or clipboard.
-- **Forgot your password?** Factory reset is long-pressing the boot button.
-
-**Developers:** `npm run build:policy && npm run build && npm run flash && npm run flash:policy` — full build, verification, and fork docs in [features.md](features.md).
-
-## Under the Hood
-
-Fail-closed hybrid DNS + IPv4 firewall, A/B CRC-verified flash policy slots, dynamic `target.local` aliases, quicklinks with live TCP probes, and an OLED with a rotating 3D logo (because a firewall can have personality).
-
-The full feature list, build & flash details, security notes, blocklist sources, and the fork/customization guide live in **[features.md](features.md)**. Packet flow, DNS decisions, tasks, and policy storage are diagrammed in **[architecture.md](architecture.md)**.
+- **[User Manual](docs/manual/USER_MANUAL.md)** — flashing, setup, kill switch, blocklists, Training Mode, backups, display options, and troubleshooting.
+- **[Developer Manual](docs/manual/DEV_MANUAL.md)** — every command, multi-board builds, flashing, tests, linting, forks, and CI/releases (English).
+- **[Architecture](architecture.md)** — components, tasks, firewall & DNS pipelines, A/B policy storage, and state machine.
+- **[Features & Technical Guide](features.md)** — technical feature list, security notes, blocklist sources, and profile packs.
 
 ## Development Methodology
 
 This project is **SDD-certified** ([Slop-Driven Development](https://gist.github.com/FloppySoft/5bce870eef126542f4a89f54bb06eaa1)). The cycle is *red, red, green, green, reslop*.
 
-It's like TDD, except the certificate is self-issued and the tests exist to catch the AI's mistakes, not yours. Rest assured: **147 host tests passing, cppcheck clean** — this is rigorously verified slop.
+It's like TDD, except the certificate is self-issued and the tests exist to catch the AI's mistakes, not yours. Rest assured: **148 host tests passing, cppcheck clean** — this is rigorously verified slop.
 
 ## License
 
