@@ -32,16 +32,26 @@ All of it runs on an **ESP32-C3 SuperMini OLED** (SSD1306 0.41" OLED). That's th
 
 ## Quick Start
 
-1. **Build & flash** (full commands in [features.md](features.md)):
-   ```bash
-   npm run build:policy && npm run build
-   npm run flash && npm run flash:policy
-   ```
-2. **Join Wi-Fi** `airtrap` (password `airtrap!`).
-3. **Open** `http://airtrap.local/` and watch the DNS requests roll in.
-4. **Set an admin password** under *Admin Security* — it's open by default for frictionless first boot, which is only charming on a network you trust.
+**No tools? No problem.** Open the **[airtrap Web Flasher](https://floppysoft.github.io/airtrap/)** in Chrome/Edge/Brave, plug in your board (a *data* USB cable — charge-only cables won't show up), click **Connect & Install**. Fresh board? Check **Erase device**. Updating? Leave it unchecked to keep your settings. Can't connect? Hold **BOOT**, tap **RST**, release **BOOT**, retry.
 
-Fresh boots ship a neutral, empty policy — nothing gets blocked until you pick a preset or train your own.
+*(Firefox/Safari/CLI person? Grab `airtrap-v*-full.bin` from [Releases](https://github.com/FloppySoft/airtrap/releases).)*
+
+Then:
+
+1. Join Wi-Fi **`airtrap`** (password `airtrap!`) and open **`http://airtrap.local/`**.
+2. **Set an admin password** (*Options → Admin Security*) — it's open by default, which is only charming on a network you trust.
+3. **Add your home Wi-Fi** under *Options → Upstream Wi-Fi* (Scan → pick → password → **Save AP**).
+4. Connect your TV, console, or coffee maker to `airtrap` and pin it under **Target Config** — that gets you the `target.local` alias, Training Mode, and quicklinks.
+
+**Daily use:**
+
+- **Internet on/off:** the physical **`BOOT`** kill switch (or the web button, if you enable soft mode in *Options*). Every boot starts airgapped.
+- **Blocklists:** *Firewall* → pick presets → **Apply Filter Lists**. Fresh boots block nothing until you choose. Allowlist mode for the truly paranoid.
+- **Training Mode:** online + pinned target → every unmatched DNS request is blocked and listed under **Traffic**. Tune your rules there.
+- **Backup / share:** Export & import your lists as JSON, TXT, or clipboard.
+- **Forgot your password?** Factory reset is long-pressing the boot button.
+
+**Developers:** `npm run build:policy && npm run build && npm run flash && npm run flash:policy` — full build, verification, and fork docs in [features.md](features.md).
 
 ## Under the Hood
 
