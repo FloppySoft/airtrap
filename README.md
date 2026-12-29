@@ -2,7 +2,7 @@
 
 [![Buy me a Gemini subscription](https://img.shields.io/badge/Sponsor-Buy%20me%20a%20Gemini%20subscription-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/FloppySoft)
 
-**Your smart TV works for you, right? Cute.**
+**Your coffee maker needs an app? Cute.**
 
 <p align="center">
   <img src="docs/assets/airtrap-oled-animated.svg" alt="Animated airtrap PCB: the real 72×40 OLED logs newly blocked domains in training mode" width="280">
@@ -18,23 +18,34 @@ Think **Pi-hole, but without sacrificing a weekend to config files**. No Raspber
   <img src="docs/assets/airtrap-hero.svg" alt="Your TV, console and IoT gadgets send DNS and IPv4 traffic through airtrap. Allowed destinations reach the internet; ads, telemetry and trackers are blocked. Offline by default — internet only when you flip the physical kill switch." width="960">
 </p>
 
-## Why you'll like it
+## Features
 
+<p align="center">
+  <img src="docs/assets/ui-gallery.gif" alt="airtrap mobile web UI: Quicklinks, Firewall training, Firewall, Exceptions" width="320">
+</p>
 
-All of it runs on an **ESP32-C3 SuperMini OLED** (SSD1306 0.41" OLED). That's the whole parts list.
+Runs on a single **ESP32-C3 SuperMini OLED** (`0.42"` `72×40` SSD1306).
 
-- **Instantly usable.** Boots with well-known blocklist presets ready to go — PlayStation, Samsung, LG, Roku, Android TV, generic ads & telemetry. One click, less snitching.
-- **Airgap first.** The router starts fully offline. Internet only flows when you flip the physical kill switch, and the firewall is fail-closed — "off" actually means off.
-- **See your devices snitch.** Training Mode shows every DNS request your target device makes, live, on the built-in OLED and the admin UI. Allow it, block it, move on with your life.
-- **You (don't) own your TV.** It may still report to its real owners — but now it has to ask your permission first.
-- **Hackable on purpose.** Profile packs let you rebrand and retarget everything — SSID, hostnames, presets, logos, even custom HTTP endpoints — without touching core code. Build your own `ps5-router`, TV jail, or whatever your gadgets deserve.
+- **Instantly usable.** Curated blocklist presets for consoles, TVs, and ads/telemetry. One click to enable.
+- **Browser install.** Flash from Chrome/Edge with the Web Flasher — no toolchain needed.
+- **Airgap first.** Boots offline; internet only flows when you flip the physical kill switch. Fail-closed firewall.
+- **Traffic training.** Watch every DNS request live on the OLED and admin UI; allow or block as you go.
+- **`target.local` + quicklinks.** A dynamic alias that follows the target's IP, plus service links with reachability probes.
+- **Fork-friendly.** Profile packs customize branding, presets, and endpoints without touching core code.
 
+## Cons
+
+- **Limited speed.** Wi-Fi NAPT on an ESP32-C3 is fine for filtering and updates, not max-speed downloads or latency-critical gaming.
+- **Limited storage.** 4 MB flash with a 512 KiB Policy v2 slot (~18k–20k typical domains via the browser's binary compiler; the legacy JSON API caps at 1,024 domains per list). The traffic log is a small RAM ring buffer.
+- **Not a home router.** Built to isolate and inspect a few devices, not to replace your router, network-wide Pi-hole, or VPN. IPv4 only.
 
 ## Quick Start
 
-**No tools? No problem.** Open the **[airtrap Web Flasher](https://floppysoft.github.io/airtrap/)** in Chrome/Edge/Brave, plug in your board (a *data* USB cable — charge-only cables won't show up), click **Connect & Install**. Fresh board? Check **Erase device**. Updating? Leave it unchecked to keep your settings. Can't connect? Hold **BOOT**, tap **RST**, release **BOOT**, retry.
-
-*(Firefox/Safari/CLI person? Grab `airtrap-v*-full.bin` from [Releases](https://github.com/FloppySoft/airtrap/releases).)*
+1. Open the **[airtrap Web Flasher](https://floppysoft.github.io/airtrap/)** in Chrome/Edge/Brave.
+2. Plug in your board (use a *data* USB cable) and click **Connect & Install**.
+   - Fresh board: check **Erase device**. Updating: leave it unchecked to keep settings.
+   - Won't connect? Hold **BOOT**, tap **RST**, release **BOOT**, retry.
+3. No Chrome? Grab `airtrap-v*-full.bin` from [Releases](https://github.com/FloppySoft/airtrap/releases) instead.
 
 Then:
 
@@ -61,7 +72,7 @@ The full feature list, build & flash details, security notes, blocklist sources,
 
 ## Development Methodology
 
-This project is **SDD-certified** ([Slop-Driven Development](slop-manifesto.md)). The cycle is *red, red, green, green, reslop*.
+This project is **SDD-certified** ([Slop-Driven Development](https://gist.github.com/FloppySoft/5bce870eef126542f4a89f54bb06eaa1)). The cycle is *red, red, green, green, reslop*.
 
 It's like TDD, except the certificate is self-issued and the tests exist to catch the AI's mistakes, not yours. Rest assured: **147 host tests passing, cppcheck clean** — this is rigorously verified slop.
 
