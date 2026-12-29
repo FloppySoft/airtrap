@@ -161,12 +161,21 @@
           </div>
           <label class="chk mb-8"><input id="opt-persist-net" type="checkbox"> Persist internet state on reboot</label>
           <label class="chk mb-10"><input id="opt-req-hw-sw" type="checkbox" checked> Require hardware button to enable internet</label>
+          <div id="switch-gpio-row" class="hidden mb-10">
+            <div class="row">
+              <label class="k m-0" for="opt-switch-gpio">Button GPIO:</label>
+              <input id="opt-switch-gpio" type="number" min="0" max="48" class="lk-port m-0">
+              <button type="button" id="opt-switch-gpio-save" class="ghost">Save</button>
+            </div>
+            <p class="muted hint">Active-LOW momentary toggle. Reserved USB/flash pins are rejected automatically.</p>
+          </div>
           <div class="row">
             <button id="logout-btn" class="ghost">Lock</button>
           </div>
 
           <div class="divider"></div>
           <h3>Display (OLED)</h3>
+          <p id="oled-missing-note" class="muted hint hidden">No OLED display detected (headless mode).</p>
           <div class="mt-8">
             <label class="chk mb-8"><input id="opt-oled-saver" type="checkbox" checked> Screensaver (rotating AT logo)</label>
             <label class="chk mb-8"><input id="opt-oled-traffic" type="checkbox"> Traffic only (hide stats lines)</label>
@@ -228,6 +237,7 @@
           <div><span class="k">Channel</span><strong id="st-channel">-</strong></div>
           <div><span class="k">Drops</span><strong id="st-drops">-</strong></div>
           <div><span class="k">Heap (free/min)</span><strong id="st-heap">-</strong></div>
+          <div><span class="k">OLED</span><strong id="st-oled">-</strong></div>
         </div>
         <p id="st-note" class="muted"></p>
       </div>

@@ -78,6 +78,9 @@ function sendJson(res, status, obj, extraHeaders = {}) {
 export function createMockRouter({
   port = Number(process.env.MOCK_PORT || 8088),
   adminPassword = process.env.MOCK_ADMIN_PASSWORD || 'admin1234',
+  switchConfigurable = false,
+  oledPresent = true,
+  switchGpio = 9,
 } = {}) {
   const root = process.cwd();
   const { paths, uiMeta, presets } = loadProfileMeta(root);
@@ -106,7 +109,10 @@ export function createMockRouter({
     minFreeHeap: 102400,
     persistInternet: false,
     requireHwSwitch: true,
+    switchConfigurable: Boolean(switchConfigurable),
+    switchGpio,
     reverseDnsFilter: false,
+    oledPresent: Boolean(oledPresent),
     oledScreensaver: true,
     oledTrafficOnly: false,
     oledShowAllowed: false,
@@ -218,7 +224,10 @@ export function createMockRouter({
         webInternetOn: state.webInternetOn,
         persistInternet: state.persistInternet,
         requireHwSwitch: state.requireHwSwitch,
+        switchConfigurable: state.switchConfigurable,
+        switchGpio: state.switchGpio,
         reverseDnsFilter: state.reverseDnsFilter,
+        oledPresent: state.oledPresent,
         oledScreensaver: state.oledScreensaver,
         oledTrafficOnly: state.oledTrafficOnly,
         oledShowAllowed: state.oledShowAllowed,
@@ -422,6 +431,21 @@ export function createMockRouter({
       return sendJson(res, 200, { state: state.state, webInternetOn: state.webInternetOn });
     }
     if (req.method === 'POST' && path === '/api/options') {
+      if (Object.hasOwn(body, 'switchGpio')) {
+        if (!state.switchConfigurable) {
+          return sendJson(res, 400, { error: 'Button GPIO is fixed on this board' });
+        }
+        const pin = body.switchGpio;
+        if (!Number.isInteger(pin) || pin < 0 || pin > 48 || pin === 18 || pin === 19) {
+          return sendJson(res, 400, { error: 'Invalid or reserved GPIO pin' });
+        }
+        if (pin !== state.switchGpio) {
+          state.switchGpio = pin;
+          state.physicalSwitchOn = false;
+          state.webInternetOn = false;
+          recomputeState();
+        }
+      }
       if (typeof body.persistInternet === 'boolean') state.persistInternet = body.persistInternet;
       if (typeof body.requireHwSwitch === 'boolean') state.requireHwSwitch = body.requireHwSwitch;
       if (typeof body.reverseDnsFilter === 'boolean') state.reverseDnsFilter = body.reverseDnsFilter;
@@ -432,7 +456,10 @@ export function createMockRouter({
         ok: true,
         persistInternet: state.persistInternet,
         requireHwSwitch: state.requireHwSwitch,
+        switchConfigurable: state.switchConfigurable,
+        switchGpio: state.switchGpio,
         reverseDnsFilter: state.reverseDnsFilter,
+        oledPresent: state.oledPresent,
         oledScreensaver: state.oledScreensaver,
         oledTrafficOnly: state.oledTrafficOnly,
         oledShowAllowed: state.oledShowAllowed,

@@ -2,6 +2,7 @@
 #include "http_portal.h"
 #include "board_config.h"
 #include "config_nvs.h"
+#include "display_oled.h"
 #include "dns_proxy.h"
 #include "domain_matcher.h"
 #include "firewall_eval.h"
@@ -616,7 +617,10 @@ static esp_err_t dispatch_get(httpd_req_t *req, const char *path) {
         cJSON_AddBoolToObject(o, "webInternetOn", s_sm->web_internet_on);
         cJSON_AddBoolToObject(o, "persistInternet", s_cfg->persist_internet_state);
         cJSON_AddBoolToObject(o, "requireHwSwitch", s_cfg->require_hw_switch);
+        cJSON_AddBoolToObject(o, "switchConfigurable", BOARD_NET_SWITCH_CONFIGURABLE != 0);
+        cJSON_AddNumberToObject(o, "switchGpio", gpio_switch_get_pin());
         cJSON_AddBoolToObject(o, "reverseDnsFilter", s_cfg->reverse_dns_filter);
+        cJSON_AddBoolToObject(o, "oledPresent", display_oled_is_present());
         cJSON_AddBoolToObject(o, "oledScreensaver", s_cfg->oled_screensaver);
         cJSON_AddBoolToObject(o, "oledTrafficOnly", s_cfg->oled_traffic_only);
         cJSON_AddBoolToObject(o, "oledShowAllowed", s_cfg->oled_show_allowed);
@@ -1086,13 +1090,15 @@ static esp_err_t dispatch_mutate(httpd_req_t *req, http_method_t method, const c
         const cJSON *saver_j = cJSON_GetObjectItem(body, "oledScreensaver");
         const cJSON *tronly_j = cJSON_GetObjectItem(body, "oledTrafficOnly");
         const cJSON *showalw_j = cJSON_GetObjectItem(body, "oledShowAllowed");
+        const cJSON *sw_gpio_j = cJSON_GetObjectItem(body, "switchGpio");
         bool has_persist = cJSON_IsBool(persist_j);
         bool has_req_hw = cJSON_IsBool(req_hw_j);
         bool has_rdns = cJSON_IsBool(rdns_j);
         bool has_saver = cJSON_IsBool(saver_j);
         bool has_tronly = cJSON_IsBool(tronly_j);
         bool has_showalw = cJSON_IsBool(showalw_j);
-        if (!has_persist && !has_req_hw && !has_rdns && !has_saver && !has_tronly && !has_showalw) {
+        bool has_sw_gpio = cJSON_IsNumber(sw_gpio_j);
+        if (!has_persist && !has_req_hw && !has_rdns && !has_saver && !has_tronly && !has_showalw && !has_sw_gpio) {
             cJSON_Delete(body);
             return send_json(req, "400 Bad Request", "{\"error\":\"No option fields supplied\"}");
         }
@@ -1102,9 +1108,35 @@ static esp_err_t dispatch_mutate(httpd_req_t *req, http_method_t method, const c
         bool want_saver = has_saver && cJSON_IsTrue(saver_j);
         bool want_tronly = has_tronly && cJSON_IsTrue(tronly_j);
         bool want_showalw = has_showalw && cJSON_IsTrue(showalw_j);
+        int want_sw_gpio = has_sw_gpio ? sw_gpio_j->valueint : -1;
         cJSON_Delete(body);
 
+        if (has_sw_gpio) {
+#if !BOARD_NET_SWITCH_CONFIGURABLE
+            return send_json(req, "400 Bad Request", "{\"error\":\"Button GPIO is fixed on this board\"}");
+#else
+            if (!gpio_switch_is_valid_pin(want_sw_gpio)) {
+                return send_json(req, "400 Bad Request", "{\"error\":\"Invalid or reserved GPIO pin\"}");
+            }
+#endif
+        }
+
         xSemaphoreTake(s_lock, portMAX_DELAY);
+#if BOARD_NET_SWITCH_CONFIGURABLE
+        if (has_sw_gpio) {
+            int prev_pin = gpio_switch_get_pin();
+            if (!gpio_switch_set_pin(want_sw_gpio)) {
+                xSemaphoreGive(s_lock);
+                return send_json(req, "500 Internal Server Error",
+                                 "{\"error\":\"Failed to configure switch GPIO\"}");
+            }
+            s_cfg->switch_gpio = (int8_t)want_sw_gpio;
+            if (want_sw_gpio != prev_pin) {
+                router_sm_actions_t sw_off = router_sm_handle_event(s_sm, ROUTER_EVT_SWITCH_OFF);
+                if (s_apply_cb) s_apply_cb(&sw_off);
+            }
+        }
+#endif
         if (has_persist) {
             s_cfg->persist_internet_state = want_persist;
             s_cfg->web_internet_enabled = want_persist ? s_sm->web_internet_on : false;
@@ -1130,7 +1162,10 @@ static esp_err_t dispatch_mutate(httpd_req_t *req, http_method_t method, const c
         cJSON_AddBoolToObject(o, "ok", true);
         cJSON_AddBoolToObject(o, "persistInternet", s_cfg->persist_internet_state);
         cJSON_AddBoolToObject(o, "requireHwSwitch", s_cfg->require_hw_switch);
+        cJSON_AddBoolToObject(o, "switchConfigurable", BOARD_NET_SWITCH_CONFIGURABLE != 0);
+        cJSON_AddNumberToObject(o, "switchGpio", gpio_switch_get_pin());
         cJSON_AddBoolToObject(o, "reverseDnsFilter", s_cfg->reverse_dns_filter);
+        cJSON_AddBoolToObject(o, "oledPresent", display_oled_is_present());
         cJSON_AddBoolToObject(o, "oledScreensaver", s_cfg->oled_screensaver);
         cJSON_AddBoolToObject(o, "oledTrafficOnly", s_cfg->oled_traffic_only);
         cJSON_AddBoolToObject(o, "oledShowAllowed", s_cfg->oled_show_allowed);

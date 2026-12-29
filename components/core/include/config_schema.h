@@ -78,6 +78,7 @@ typedef struct {
     bool oled_screensaver;
     bool oled_traffic_only;
     bool oled_show_allowed;
+    int8_t switch_gpio; /* -1 = use board default BOARD_NET_SWITCH_GPIO */
     firewall_mode_t firewall_mode;
     portal_mode_t portal_mode;
     bool enforce_known_clients;

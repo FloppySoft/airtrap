@@ -1,6 +1,7 @@
 #include "display_oled.h"
 #include "board_config.h"
 
+#if BOARD_OLED_ENABLED
 #include <stdio.h>
 #include <string.h>
 #include "driver/i2c_master.h"
@@ -10,6 +11,8 @@ static const char *TAG = "oled";
 static i2c_master_bus_handle_t s_bus = NULL;
 static i2c_master_dev_handle_t s_dev = NULL;
 static bool s_ready = false;
+static uint8_t s_flush_fails = 0u;
+#define OLED_MAX_CONSECUTIVE_FAILS 5u
 
 /* 72x40 monochrome framebuffer = 5 pages x 72 cols = 360 bytes */
 #define OLED_PAGES (BOARD_OLED_HEIGHT / 8)
@@ -108,9 +111,23 @@ static bool oled_flush(void) {
         }
     }
     if (!ok) {
-        ESP_LOGW(TAG, "OLED I2C flush error");
+        s_flush_fails++;
+        if (s_flush_fails >= OLED_MAX_CONSECUTIVE_FAILS) {
+            ESP_LOGW(TAG, "OLED disconnected after %u failed flushes — switching to headless",
+                     (unsigned)s_flush_fails);
+            s_ready = false;
+        } else {
+            ESP_LOGW(TAG, "OLED I2C flush error (%u/%u)",
+                     (unsigned)s_flush_fails, (unsigned)OLED_MAX_CONSECUTIVE_FAILS);
+        }
+    } else {
+        s_flush_fails = 0u;
     }
     return ok;
+}
+
+bool display_oled_is_present(void) {
+    return s_ready;
 }
 
 bool display_oled_init(void) {
@@ -123,7 +140,16 @@ bool display_oled_init(void) {
         .flags.enable_internal_pullup = true,
     };
     if (i2c_new_master_bus(&bus_cfg, &s_bus) != ESP_OK) {
-        ESP_LOGW(TAG, "I2C bus init failed");
+        ESP_LOGW(TAG, "I2C bus init failed — running headless");
+        s_bus = NULL;
+        return false;
+    }
+
+    if (i2c_master_probe(s_bus, BOARD_OLED_I2C_ADDR, 25) != ESP_OK) {
+        ESP_LOGI(TAG, "No OLED detected at 0x%02X (SDA=%d, SCL=%d) — running headless",
+                 BOARD_OLED_I2C_ADDR, BOARD_OLED_SDA_GPIO, BOARD_OLED_SCL_GPIO);
+        i2c_del_master_bus(s_bus);
+        s_bus = NULL;
         return false;
     }
 
@@ -133,7 +159,10 @@ bool display_oled_init(void) {
         .scl_speed_hz = BOARD_OLED_I2C_FREQ_HZ,
     };
     if (i2c_master_bus_add_device(s_bus, &dev_cfg, &s_dev) != ESP_OK) {
-        ESP_LOGW(TAG, "OLED device add failed");
+        ESP_LOGW(TAG, "OLED device add failed — running headless");
+        i2c_del_master_bus(s_bus);
+        s_bus = NULL;
+        s_dev = NULL;
         return false;
     }
 
@@ -157,12 +186,17 @@ bool display_oled_init(void) {
         0xAF,       /* Display ON */
     };
     if (oled_cmd(init_seq, sizeof(init_seq)) != ESP_OK) {
-        ESP_LOGW(TAG, "OLED probe failed at 0x%02X (SDA=%d, SCL=%d)",
+        ESP_LOGW(TAG, "OLED init command failed at 0x%02X (SDA=%d, SCL=%d) — running headless",
                  BOARD_OLED_I2C_ADDR, BOARD_OLED_SDA_GPIO, BOARD_OLED_SCL_GPIO);
+        i2c_master_bus_rm_device(s_dev);
+        i2c_del_master_bus(s_bus);
+        s_dev = NULL;
+        s_bus = NULL;
         return false;
     }
 
     s_ready = true;
+    s_flush_fails = 0u;
     memset(s_fb, 0, sizeof(s_fb));
     oled_flush();
     ESP_LOGI(TAG, "OLED initialized at 0x%02X (%dx%d) col=%u row=%u",
@@ -225,3 +259,13 @@ void display_oled_render_raw(const uint8_t fb[360]) {
     s_has_last_vm = false; /* Force telemetry redraw when returning to text mode */
     oled_flush();
 }
+#else /* !BOARD_OLED_ENABLED */
+bool display_oled_init(void) { return false; }
+bool display_oled_is_present(void) { return false; }
+void display_oled_set_offsets(uint8_t col_offset, uint8_t row_offset) {
+    (void)col_offset;
+    (void)row_offset;
+}
+void display_oled_render(const oled_viewmodel_t *vm) { (void)vm; }
+void display_oled_render_raw(const uint8_t fb[360]) { (void)fb; }
+#endif /* BOARD_OLED_ENABLED */

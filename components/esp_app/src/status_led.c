@@ -1,6 +1,7 @@
 #include "status_led.h"
 #include "board_config.h"
 
+#if BOARD_STATUS_LED_GPIO >= 0
 #include "driver/gpio.h"
 
 static void led_set_on(bool on) {
@@ -39,3 +40,10 @@ void status_led_update(router_state_t state, uint32_t now_ms) {
             break;
     }
 }
+#else /* Headless / no simple GPIO status LED */
+void status_led_init(void) {}
+void status_led_update(router_state_t state, uint32_t now_ms) {
+    (void)state;
+    (void)now_ms;
+}
+#endif

@@ -639,6 +639,20 @@
     if (saverChk) saverChk.checked = s.oledScreensaver !== false;
     if (trOnlyChk) trOnlyChk.checked = Boolean(s.oledTrafficOnly);
     if (showAlwChk) showAlwChk.checked = Boolean(s.oledShowAllowed);
+    const oledOk = s.oledPresent !== false;
+    const oledNote = $('oled-missing-note');
+    if (oledNote) oledNote.classList.toggle('hidden', oledOk);
+    if (saverChk) saverChk.disabled = !oledOk;
+    if (trOnlyChk) trOnlyChk.disabled = !oledOk;
+    if (showAlwChk) showAlwChk.disabled = !oledOk;
+    const stOled = $('st-oled');
+    if (stOled) stOled.textContent = oledOk ? 'yes' : 'none';
+    const swRow = $('switch-gpio-row');
+    const swIn = $('opt-switch-gpio');
+    if (swRow) swRow.classList.toggle('hidden', !s.switchConfigurable);
+    if (swIn && typeof s.switchGpio === 'number' && document.activeElement !== swIn) {
+      swIn.value = String(s.switchGpio);
+    }
 
     $('st-note').textContent = (reqHw && !s.physicalSwitchOn && !s.webInternetOn)
       ? 'Physical BOOT button is latched OFF — press BOOT on the board (or disable hardware button requirement in Options).'
@@ -1206,6 +1220,27 @@
   bindBoolOption('opt-oled-saver', 'oledScreensaver', 'OLED screensaver enabled.', 'OLED screensaver disabled.');
   bindBoolOption('opt-oled-traffic', 'oledTrafficOnly', 'OLED set to 5-line traffic only.', 'OLED status lines restored.');
   bindBoolOption('opt-oled-allowed', 'oledShowAllowed', 'OLED now shows allowed traffic (A:).', 'OLED allowed traffic hidden.');
+
+  const swSaveBtn = $('opt-switch-gpio-save');
+  if (swSaveBtn) {
+    swSaveBtn.addEventListener('click', async () => {
+      const raw = String($('opt-switch-gpio')?.value ?? '').trim();
+      const val = /^\d+$/.test(raw) ? Number(raw) : NaN;
+      if (!Number.isInteger(val) || val < 0 || val > 48) {
+        return setMsg('ctrl-msg', 'Enter a valid GPIO number (0–48).', 'err');
+      }
+      swSaveBtn.disabled = true;
+      try {
+        await api('/api/options', { method: 'POST', body: JSON.stringify({ switchGpio: val }) });
+        await refreshPublic();
+        setMsg('ctrl-msg', `Button GPIO updated to GPIO ${val}.`, 'ok');
+      } catch (err) {
+        setMsg('ctrl-msg', err.message, 'err');
+      } finally {
+        swSaveBtn.disabled = false;
+      }
+    });
+  }
 
   $('scan-btn').addEventListener('click', async () => {
     const btn = $('scan-btn');

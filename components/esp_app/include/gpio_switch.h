@@ -5,6 +5,9 @@
 #include <stdint.h>
 
 void gpio_switch_init(void);
+bool gpio_switch_is_valid_pin(int pin);
+bool gpio_switch_set_pin(int pin);
+int gpio_switch_get_pin(void);
 bool gpio_switch_poll(uint32_t now_ms, bool *out_changed);
 bool gpio_switch_is_on(void);
 bool gpio_switch_raw_pressed(void);

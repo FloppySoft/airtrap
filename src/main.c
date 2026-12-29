@@ -255,6 +255,11 @@ static void ctrl_task(void *arg) {
             }
         }
 
+        if (!display_oled_is_present()) {
+            vTaskDelay(pdMS_TO_TICKS(10));
+            continue;
+        }
+
         if (!splash_done) {
             uint32_t elapsed = t - s_splash_start_ms;
             if (profile_boot_splash_active(elapsed)) {
@@ -369,17 +374,20 @@ void app_main(void) {
 
     status_led_init();
     gpio_switch_init();
-    display_oled_init();
-
-    /* Start non-blocking boot splash immediately while remaining subsystems initialize */
-    s_splash_start_ms = now_ms();
-    uint8_t splash_fb[AIRTRAP_OLED_FB_SIZE];
-    if (profile_boot_splash_render(0u, splash_fb)) {
-        display_oled_render_raw(splash_fb);
+    if (display_oled_init()) {
+        /* Start non-blocking boot splash immediately while remaining subsystems initialize */
+        s_splash_start_ms = now_ms();
+        uint8_t splash_fb[AIRTRAP_OLED_FB_SIZE];
+        if (profile_boot_splash_render(0u, splash_fb)) {
+            display_oled_render_raw(splash_fb);
+        }
     }
 
     /* 2. Load NVS config (reverts to safe offline defaults if missing/invalid) */
     bool cfg_ok = config_nvs_init() && config_nvs_load(&s_cfg);
+    if (cfg_ok && BOARD_NET_SWITCH_CONFIGURABLE && s_cfg.switch_gpio >= 0) {
+        (void)gpio_switch_set_pin(s_cfg.switch_gpio);
+    }
     router_sm_handle_event(&s_sm, cfg_ok ? ROUTER_EVT_CONFIG_VALID : ROUTER_EVT_CONFIG_INVALID);
 
     /* 3. Validate A/B flash policy partition (mapped once) */

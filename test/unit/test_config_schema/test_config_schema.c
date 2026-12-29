@@ -213,6 +213,25 @@ static void test_cf11_max_links_16(void) {
     TEST_ASSERT_EQUAL(CFG_ERR_LINK_COUNT, config_validate(&cfg));
 }
 
+static void test_cf12_switch_gpio_boundaries(void) {
+    router_config_t cfg;
+    config_set_defaults(&cfg);
+    TEST_ASSERT_EQUAL_INT8(-1, cfg.switch_gpio);
+    TEST_ASSERT_EQUAL(CFG_OK, config_validate(&cfg));
+
+    cfg.switch_gpio = 0;
+    TEST_ASSERT_EQUAL(CFG_OK, config_validate(&cfg));
+
+    cfg.switch_gpio = 48;
+    TEST_ASSERT_EQUAL(CFG_OK, config_validate(&cfg));
+
+    cfg.switch_gpio = -2;
+    TEST_ASSERT_EQUAL(CFG_ERR_MODE, config_validate(&cfg));
+
+    cfg.switch_gpio = 49;
+    TEST_ASSERT_EQUAL(CFG_ERR_MODE, config_validate(&cfg));
+}
+
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_cf01_safe_defaults);
@@ -226,5 +245,6 @@ int main(void) {
     RUN_TEST(test_cf09_parse_link_endpoint_valid);
     RUN_TEST(test_cf10_parse_link_endpoint_invalid);
     RUN_TEST(test_cf11_max_links_16);
+    RUN_TEST(test_cf12_switch_gpio_boundaries);
     return UNITY_END();
 }

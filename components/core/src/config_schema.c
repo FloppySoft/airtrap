@@ -149,6 +149,7 @@ void config_set_defaults(router_config_t *cfg) {
     cfg->oled_screensaver = true;
     cfg->oled_traffic_only = false;
     cfg->oled_show_allowed = false;
+    cfg->switch_gpio = -1;
     cfg->firewall_mode = FIREWALL_MODE_BLOCKLIST;
     cfg->portal_mode = PORTAL_MODE_AUTO_POPUP;
     cfg->enforce_known_clients = false;
@@ -266,6 +267,10 @@ cfg_error_t config_validate(const router_config_t *cfg) {
         if (all_zero || (r->mac[0] & 0x01u) != 0) {
             return CFG_ERR_RESV_IP;
         }
+    }
+
+    if (cfg->switch_gpio < -1 || cfg->switch_gpio > 48) {
+        return CFG_ERR_MODE;
     }
 
     return CFG_OK;

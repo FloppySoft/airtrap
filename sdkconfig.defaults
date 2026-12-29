@@ -1,7 +1,5 @@
-# Target: ESP32-C3 (4 MB QIO flash, single-core RISC-V, no PSRAM)
-CONFIG_IDF_TARGET="esp32c3"
+# Common defaults shared across all ESP32 targets (4 MB flash baseline)
 CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
-CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
 CONFIG_PARTITION_TABLE_CUSTOM=y
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
 
@@ -28,10 +26,6 @@ CONFIG_ESP_WIFI_ENABLE_WPA3_SAE=n
 # HTTP server limits
 CONFIG_HTTPD_MAX_REQ_HDR_LEN=1024
 CONFIG_HTTPD_MAX_URI_LEN=512
-
-# Native USB Serial/JTAG console (verified: 303a:1001 on /dev/ttyACM0)
-CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
-CONFIG_ESP_CONSOLE_UART_NONE=n
 
 # Compiler optimization for size (critical for 1.125 MiB factory slot)
 CONFIG_COMPILER_OPTIMIZATION_SIZE=y
